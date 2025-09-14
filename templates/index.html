@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Ping実行{% endblock %}
+{% block content %}
+<div class="alert alert-info mb-3" role="alert">
+    <strong>【ご注意】</strong> 一括Pingは同一AREAIDのみ実行可能です。複数AREAIDが混在している場合は実行できません。
+</div>
+<h2 class="mb-4">ターゲット一覧 (最新{{ config.MAX_HISTORY_DISPLAY }}件)</h2>
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label for="area_text" class="form-label">エリアID / エリア名で部分検索</label>
+        <input type="text" name="area_text" id="area_text" class="form-control"
+               value="{{ filter_area_text or '' }}" placeholder="部分一致検索">
+    </div>
+    <div class="col-md-4">
+        <label for="so_text" class="form-label">SOIDで部分検索</label>
+        <input type="text" name="so_text" id="so_text" class="form-control"
+               value="{{ filter_so_text or '' }}" placeholder="部分一致検索">
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button type="submit" class="btn btn-primary w-100">絞り込み</button>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>エリア名 (ID)</th>
+                <th>SOID</th>
+                <th>機器名</th>
+                <th>アドレス</th>
+                <th>最新Ping状態</th>
+                <th>最新Ping日時</th>
+                <th>個別Ping</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for target in targets %}
+            <tr>
+                <td>{{ target.area_name }} ({{ target.area_id }})</td>
+                <td>{{ target.so_id }}</td>
+                <td>{{ target.device_name }}</td>
+                <td><code>{{ target.address }}</code></td>
+                <td>
+                    {% if latest_status[target.id] and latest_status[target.id]['status'] %}
+                        {% if latest_status[target.id]['status'] == 'Success' %}
+                            <span class="badge bg-success">Success</span>
+                        {% elif latest_status[target.id]['status'] == 'Fail' and target.address == '0.0.0.0' %}
+                            <span class="badge bg-secondary">Fail</span>
+                        {% elif latest_status[target.id]['status'] == 'Fail' %}
+                            <span class="badge bg-danger">Fail</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ latest_status[target.id]['status'] }}</span>
+                        {% endif %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if latest_status[target.id] and latest_status[target.id]['timestamp'] %}
+                        <span class="ping-timestamp">
+                        {# 例: 2025-09-14 12:34:56 → 09/14 12:34:56 #}
+                        {{ latest_status[target.id]['timestamp'][5:16].replace('-', '/') }}
+                        </span>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="post" style="display:inline;">
+                        <input type="hidden" name="ping_target_id" value="{{ target.id }}">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Ping</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% if targets|length > 0 and areaid_set|length > 1 %}
+            <tr>
+                <td colspan="7" class="text-center text-danger fw-bold">※現在、複数のAREAIDが混在しています。一括Pingは実行できません。</td>
+            </tr>
+            {% elif targets|length == 0 %}
+            <tr>
+                <td colspan="7" class="text-center">表示するターゲットがありません。管理ページからCSVをアップロードしてください。</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+<form method="post">
+    <div class="mt-3 text-end">
+        <button type="submit" class="btn btn-primary" id="ping-all-btn" name="ping_filtered" value="1">絞り込み結果を一括Ping</button>
+    </div>
+</form>
+{% endblock %}

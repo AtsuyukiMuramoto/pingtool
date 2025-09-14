@@ -1,0 +1,7 @@
+area_id,area_name,so_id,device_name,address
+AREA01,自宅,SO001,RouterA,192.168.0.1
+AREA01,自宅,SO001,SwitchA,192.168.0.2
+AREA01,自宅,SO002,RouterB,8.8.8.8
+AREA01,自宅,SO002,AP505,0.0.0.0
+AREA02,大阪支社,SO003,RouterC,192.168.0.14
+AREA02,大阪支社,SO003,ServerX,google.com

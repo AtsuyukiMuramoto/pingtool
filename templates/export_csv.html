@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}本日のPing履歴エクスポート{% endblock %}
+{% block content %}
+<h2 class="mb-4">本日のPing履歴エクスポート</h2>
+<div class="card">
+  <div class="card-body">
+    <form method="post">
+      <div class="mb-3">
+        <label for="export_type" class="form-label">出力形式</label>
+        <select class="form-select" id="export_type" name="export_type">
+          <option value="simple" selected>簡易版（raw_outputなし）</option>
+          <option value="detail">詳細版（raw_output含む）</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">CSVエクスポート</button>
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary ms-2">ホームに戻る</a>
+  <a href="{{ url_for('admin') }}" class="btn btn-outline-secondary ms-2">管理者ページに戻る</a>
+    </form>
+    <div class="mt-3 text-muted" style="font-size:0.95em;">
+      ※簡易版は通常の運用で十分です。詳細版はトラブル調査等でraw_outputが必要な場合のみご利用ください。
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Ping履歴{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Ping履歴 (最新{{ config.MAX_HISTORY_DISPLAY }}件)</h2>
+    <div>
+        <a href="{{ url_for('export_csv') }}" class="btn btn-success">本日の履歴をCSVでエクスポート</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-primary ms-2">ホームに戻る</a>
+    </div>
+</div>
+
+{% for ts, group in grouped.items() %}
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <strong>実行日時: {{ ts }}</strong>　/ 件数: {{ group|length }}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>エリア名 (ID)</th>
+                    <th>SOID</th>
+                    <th>機器名</th>
+                    <th>アドレス</th>
+                    <th>結果</th>
+                    <th>平均RRT (ms)</th>
+                    <th>詳細</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in group %}
+                <tr>
+                    <td>{{ row.area_name }} ({{ row.area_id }})</td>
+                    <td>{{ row.so_id }}</td>
+                    <td>{{ row.device_name }}</td>
+                    <td><code>{{ row.address }}</code></td>
+                    <td>
+                        {% if row.status == 'Success' %}
+                            <span class="badge bg-success">Success</span>
+                        {% elif row.status == 'Fail' and row.address == '0.0.0.0' %}
+                            <span class="badge bg-secondary">Fail</span>
+                        {% elif row.status == 'Fail' %}
+                            <span class="badge bg-danger">Fail</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Error</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.avg_rtt if row.avg_rtt is not none else 'N/A' }}</td>
+                    <td>
+                                                <button class="btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center" data-bs-toggle="modal" data-bs-target="#modal-{{ row.id }}" aria-label="生ログ表示">
+                                                        <span class="d-inline d-sm-none"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-file-earmark-text" viewBox="0 0 16 16">
+                                                            <path d="M5.5 7a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4A.5.5 0 0 1 5.5 7zm0 2a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5zm-1-4a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5h-6a.5.5 0 0 1-.5-.5V5zm1-1A1.5 1.5 0 0 0 4 5v8A1.5 1.5 0 0 0 5.5 14h6A1.5 1.5 0 0 0 13 13V5a1.5 1.5 0 0 0-1.5-1.5h-6z"/>
+                                                        </svg></span>
+                                                        <span class="d-none d-sm-inline">生ログ</span>
+                                                </button>
+                        <div class="modal fade" id="modal-{{ row.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">{{ row.address }} - 詳細ログ</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <pre><code>{{ row.raw_output }}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">履歴がありません。</div>
+{% endfor %}
+{% endblock %}
